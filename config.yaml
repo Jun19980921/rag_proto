@@ -1,0 +1,101 @@
+# RAG プロトタイプ設定ファイル
+
+# モデル設定
+models:
+  embedding: "text-embedding-3-small"
+  generation: "gpt-4o-mini"
+  reranker: "rerank-multilingual-v3.0"
+
+# サーバー設定
+server:
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins: ["*"]
+
+# OpenAI設定
+openai:
+  model: "gpt-4o-mini"
+  embedding_model: "text-embedding-3-small"
+  max_tokens: 1000
+  temperature: 0.1
+
+# 生成設定
+generation:
+  output_length_range:
+    min: 100
+    max: 800
+  constraints:
+    max_response_chars: 1000
+    require_citations: true
+
+# Cohere設定  
+cohere:
+  model: "rerank-multilingual-v3.0"
+  top_k: 10
+
+# チャンキング設定
+chunking:
+  size: 500             # チャンクサイズ（文字数）
+  overlap: 50           # チャンク間のオーバーラップ（文字数）
+  min_size: 100         # 最小チャンクサイズ
+  
+# 検索設定
+search:
+  # ハイブリッド検索の重み (vector_weight + bm25_weight = 1.0)
+  vector_weight: 0.7
+  bm25_weight: 0.3
+  max_candidates: 50
+  top_k: 10
+
+# 検索・取得設定
+retrieval:
+  vector_k: 20            # ベクトル検索で取得する件数
+  bm25_k: 20              # BM25検索で取得する件数
+  rerank_top: 15          # リランキング対象の上位件数
+  final_top: 5            # 最終的に返す件数
+  max_docs_per_source: 3  # 1つのソースから取得する最大文書数
+
+# 品質ゲーティング設定  
+gating:
+  # しきい値設定
+  min_top1_score: 0.65      # 最上位スコア
+  min_top3_avg_score: 0.55  # 上位3件平均スコア
+  min_section_diversity: 2  # 最小セクション多様性
+  
+  # セクション多様性計算設定
+  section_patterns:
+    - "第\\d+条"     # 法律条文
+    - "条文\\d+"     # 条文番号  
+    - "第\\d+章"     # 章番号
+    - "\\d+\\."      # 番号付きリスト
+    - "項目\\d+"     # 項目番号
+
+# レート制限設定（分あたり）
+rate_limits:
+  ask_per_minute: 60
+  ingest_per_minute: 10  
+  batch_ask_per_minute: 5
+
+# ログ設定
+logging:
+  retention_days: 30
+  log_dir: "logs"
+  enable_jsonl: true
+  enable_sqlite: true
+
+# インデックス設定
+index:
+  save_dir: "index"
+  embedding_cache_size: 10000
+  auto_save: true
+
+# バッチ処理設定
+batch:
+  max_workers: 4
+  timeout_seconds: 30
+  max_batch_size: 50
+
+# マスキング設定
+masking:
+  enabled: false
+  patterns: []

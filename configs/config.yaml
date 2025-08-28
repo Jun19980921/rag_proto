@@ -1,0 +1,42 @@
+# RAG設定
+retrieval:
+  bm25_k: 20
+  vector_k: 20
+  rerank_top: 50
+  final_top: 10
+  max_docs_per_source: 3
+
+chunking:
+  size: 800
+  overlap: 120
+  priority_headers: true
+
+models:
+  embedding: "text-embedding-3-small"
+  llm: "gpt-4o-mini"
+  reranker: "rerank-multilingual-v3.0"
+
+generation:
+  temperature: 0.2
+  max_tokens: 1000
+  output_length_range: [300, 600]
+
+gating:
+  min_top1_score: 0.65
+  min_top3_avg_score: 0.55
+  min_section_diversity: 2
+
+server:
+  host: "127.0.0.1"
+  port: 8000
+  cors_origins: ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+rate_limits:
+  ask_per_minute: 10
+  ingest_per_minute: 2
+  batch_ask_per_minute: 5
+
+masking:
+  enabled: true
+  mask_personal_info: true
+  exclude_public_docs: true

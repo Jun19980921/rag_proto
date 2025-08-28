@@ -1,0 +1,58 @@
+### RAG Prototype API Test
+
+@host = http://127.0.0.1:8000
+@token = abcd1234efgh5678ijkl9012mnop3456
+
+### Health Check
+GET {{host}}/health
+
+### Ingest Documents
+POST {{host}}/ingest
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "src": "./corpus_sample"
+}
+
+### Ask Question
+POST {{host}}/ask
+Authorization: Bearer {{token}}  
+Content-Type: application/json
+
+{
+  "id": "Q01",
+  "question": "労働時間の上限は何時間ですか？"
+}
+
+### Ask Question - Complex
+POST {{host}}/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id": "Q02", 
+  "question": "時間外労働をする場合の手続きと割増賃金について教えてください"
+}
+
+### Batch Ask Questions
+POST {{host}}/batch/ask
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "id": "B01",
+      "question": "労働時間の上限は何時間ですか？"
+    },
+    {
+      "id": "B02", 
+      "question": "時間外労働の割増賃金率はいくらですか？"
+    },
+    {
+      "id": "B03",
+      "question": "男女同一賃金の原則について説明してください"
+    }
+  ]
+}

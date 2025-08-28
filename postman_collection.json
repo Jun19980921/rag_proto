@@ -1,0 +1,188 @@
+{
+  "info": {
+    "name": "RAG Prototype API",
+    "description": "社内規程Q&A向けハイブリッドRAGシステム",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "abcd1234efgh5678ijkl9012mnop3456",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{authToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ingest Documents",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"src\": \"./corpus_sample\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ingest",
+          "host": ["{{baseUrl}}"],
+          "path": ["ingest"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ask Question - Simple",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"Q01\",\n  \"question\": \"労働時間の上限は何時間ですか？\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ask",
+          "host": ["{{baseUrl}}"],
+          "path": ["ask"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ask Question - Complex",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"Q02\",\n  \"question\": \"時間外労働をする場合の手続きと割増賃金について詳しく教えてください\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ask",
+          "host": ["{{baseUrl}}"],
+          "path": ["ask"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Batch Ask Questions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"id\": \"B01\",\n      \"question\": \"労働時間の上限は何時間ですか？\"\n    },\n    {\n      \"id\": \"B02\",\n      \"question\": \"時間外労働の割増賃金率はいくらですか？\"\n    },\n    {\n      \"id\": \"B03\",\n      \"question\": \"男女同一賃金の原則について説明してください\"\n    },\n    {\n      \"id\": \"B04\",\n      \"question\": \"労働契約の期間制限について教えてください\"\n    },\n    {\n      \"id\": \"B05\",\n      \"question\": \"賃金支払いの原則について教えてください\"\n    }\n  ]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/batch/ask",
+          "host": ["{{baseUrl}}"],
+          "path": ["batch", "ask"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Rate Limit Test",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"RATE_TEST\",\n  \"question\": \"テスト質問\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/ask",
+          "host": ["{{baseUrl}}"],
+          "path": ["ask"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 認証トークンの自動設定",
+          "if (!pm.collectionVariables.get('authToken')) {",
+          "    pm.collectionVariables.set('authToken', 'abcd1234efgh5678ijkl9012mnop3456');",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// 共通テスト",
+          "pm.test('Status code is successful', function () {",
+          "    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+          "});",
+          "",
+          "pm.test('Response time is reasonable', function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(30000);",
+          "});",
+          "",
+          "// レスポンス時間をログ出力",
+          "console.log('Response time:', pm.response.responseTime + 'ms');"
+        ]
+      }
+    }
+  ]
+}
